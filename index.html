@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Indian Art Map</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Map section */
+    #map {
+      flex: 2;
+      height: 100%;
+    }
+
+    /* Info panel with golden-black theme */
+    #info {
+      flex: 1;
+      background: linear-gradient(135deg, #000000, #1a1a1a, #2b2b2b);
+      color: #f1c40f;
+      box-shadow: -2px 0 15px rgba(0, 0, 0, 0.5);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      border-left: 3px solid #d4af37;
+    }
+
+    #info img {
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      border: 2px solid #d4af37;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+    }
+
+    #info h2 {
+      font-size: 22px;
+      margin-bottom: 12px;
+      color: #ffd700;
+      text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    #info p {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #f0e68c;
+      text-align: justify;
+    }
+
+    .placeholder {
+      text-align: center;
+      font-style: italic;
+      color: #d4af37;
+      margin-top: 40px;
+    }
+
+    /* Footer credit */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffd700;
+      border-top: 1px solid #d4af37;
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Map Container -->
+  <div id="map"></div>
+
+  <!-- Info Panel -->
+  <div id="info">
+    <div class="placeholder">Select a location on the map to view details</div>
+
+    <!-- Footer with name + assignment -->
+    <div class="footer">
+      RAJDEEP SINGH<br />
+      ASSIGNMENT 2
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Data for 9 Indian art heritage sites
+    const artLocations = [
+      {
+        name: "Ajanta Caves",
+        coords: [20.5519, 75.7033],
+        image: "AC.webp",
+        description:
+          "The Ajanta Caves are a group of 30 rock-cut Buddhist monuments dating back to the 2nd century BCE to about 480 CE. They are world-famous for their paintings and sculptures depicting the life of Buddha and Jataka tales. The murals inside show remarkable artistic skill, vibrant colors, and expressive figures. Ajanta remains one of the finest examples of ancient Indian art blending architecture, sculpture, and painting.",
+      },
+      {
+        name: "Ellora Caves",
+        coords: [20.0268, 75.1790],
+        image: "EC.jpg",
+        description:
+          "Ellora is an extraordinary site that houses Hindu, Buddhist, and Jain temples carved between the 6th and 9th centuries. The most remarkable monument is the Kailasa Temple, carved entirely out of a single rock, considered an engineering marvel of its time. The site showcases the spirit of religious harmony through its multi-faith structures. Rich carvings and monumental architecture make Ellora a UNESCO World Heritage treasure.",
+      },
+      {
+        name: "Konark Sun Temple",
+        coords: [19.8876, 86.0945],
+        image: "K.jpg",
+        description:
+          "Built in the 13th century by King Narasimhadeva I, the Konark Sun Temple is shaped like a colossal chariot dedicated to the Sun God. It features intricately carved stone wheels, horses, and walls that reflect advanced artistic and architectural brilliance. The temple walls are adorned with detailed sculptures depicting deities, animals, and scenes from daily life. Though partially in ruins, it remains one of India’s most iconic heritage monuments.",
+      },
+      {
+        name: "Khajuraho Temples",
+        coords: [24.8318, 79.9199],
+        image: "KT.jpg",
+        description:
+          "Constructed between 950 and 1050 CE by the Chandela dynasty, the Khajuraho Temples are known for their Nagara-style architecture and stunning stone carvings. The temples are decorated with thousands of sculptures representing gods, goddesses, celestial beings, animals, and even human relationships. They reflect a deep celebration of life, love, and spirituality in stone. Their unique artistic expression has earned them a place on the UNESCO list.",
+      },
+      {
+        name: "Sanchi Stupa",
+        coords: [23.4794, 77.7395],
+        image: "ST.webp",
+        description:
+          "Commissioned by Emperor Ashoka in the 3rd century BCE, the Great Stupa at Sanchi is one of the oldest stone monuments in India. It is a hemispherical structure containing relics of Buddha, symbolizing peace and the path to enlightenment. The four beautifully carved gateways (toranas) depict important events from the Buddha’s life. Sanchi continues to be a major center of Buddhist pilgrimage and heritage.",
+      },
+      {
+        name: "Hampi (Vijayanagara Empire)",
+        coords: [15.3350, 76.4600],
+        image: "H.jpg",
+        description:
+          "Once the capital of the Vijayanagara Empire (14th–16th centuries), Hampi is today a UNESCO World Heritage site filled with temple complexes, palaces, and markets. The Vittala Temple is particularly famous for its iconic stone chariot and musical pillars. The city showcases the height of Dravidian architecture and prosperity of South Indian kingdoms. Its sprawling ruins against a backdrop of rocky landscapes attract historians, artists, and travelers alike.",
+      },
+      {
+        name: "Nalanda University Ruins",
+        coords: [25.1368, 85.4432],
+        image: "N1.jpg",
+        description:
+          "Nalanda, founded in the 5th century CE, was one of the world’s first great residential universities, attracting scholars from China, Tibet, Korea, and beyond. The complex had monasteries, temples, lecture halls, and a massive library. It flourished as a major Buddhist learning center for centuries until its decline in the 12th century. Today, its ruins stand as a reminder of India’s glorious scholarly and cultural traditions.",
+      },
+      {
+        name: "Meenakshi Temple",
+        coords: [9.9195, 78.1193],
+        image: "M1.jpg",
+        description:
+          "The Meenakshi Amman Temple in Madurai is one of the grandest examples of Dravidian temple architecture. Dedicated to Goddess Meenakshi and Lord Sundareshwar, it is adorned with towering, colorful gopurams (gateway towers) covered in thousands of detailed sculptures. The temple complex includes sacred halls, shrines, and a holy tank. A center of culture and devotion, it continues to draw millions of pilgrims and tourists every year.",
+      },
+      {
+        name: "Golden Temple (Harmandir Sahib)",
+        coords: [31.6200, 74.8765],
+        image: "GT.jpg",
+        description:
+          "The Harmandir Sahib, popularly known as the Golden Temple, is the holiest shrine of Sikhism located in Amritsar. Its sanctum is covered in gold and surrounded by a sacred water tank, creating a serene spiritual atmosphere. The temple represents equality, devotion, and selfless service, with its famous langar (community kitchen) feeding thousands daily. It stands as a shining symbol of Sikh faith and Indian cultural heritage.",
+      },
+    ];
+
+    // Initialize the map
+    const map = L.map("map").setView([22.9734, 78.6569], 5);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    // Info panel element
+    const infoPanel = document.getElementById("info");
+
+    // Add markers
+    artLocations.forEach((loc) => {
+      const marker = L.marker(loc.coords).addTo(map);
+      marker.on("click", () => {
+        infoPanel.innerHTML = `
+          <div>
+            <img src="${loc.image}" alt="${loc.name}" />
+            <h2>${loc.name}</h2>
+            <p>${loc.description}</p>
+          </div>
+          <div class="footer">
+            RAJDEEP SINGH<br/>
+            ASSIGNMENT 2
+          </div>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>
+
+
